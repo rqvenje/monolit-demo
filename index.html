@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Бюро Монолит</title>
+  <script src="./config.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #F6F5F0;
+      --surface: #ECEAE2;
+      --surface-raised: #FDFCF9;
+      --ink: #111613;
+      --muted: #525B55;
+      --forest: #163A2B;
+      --forest-hover: #102B20;
+      --cta: #C94A29;
+      --cta-hover: #B13E20;
+      --hairline: rgba(17, 22, 19, 0.12);
+      --hairline-strong: rgba(17, 22, 19, 0.2);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, p, fieldset {
+      margin: 0;
+    }
+
+    fieldset {
+      border: 0;
+      padding: 0;
+      min-width: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      text-underline-offset: 0.22em;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    ::selection {
+      background: rgba(22, 58, 43, 0.16);
+      color: var(--ink);
+    }
+
+    input, textarea, select {
+      caret-color: var(--cta);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--forest);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 72rem;
+      margin-inline: auto;
+      padding-inline: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding-inline: 32px;
+      }
+    }
+
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(17, 22, 19, 0.22);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(17, 22, 19, 0.36);
+    }
+
+    /* Visually hidden utility */
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid transparent;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+    .site-header.is-scrolled {
+      background-color: rgba(246, 245, 240, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom-color: var(--hairline);
+    }
+    .header-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand-link {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .main-nav {
+      display: none;
+      align-items: center;
+      gap: 28px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .main-nav a {
+      transition: color 160ms ease;
+    }
+    .main-nav a:hover {
+      color: var(--ink);
+    }
+    @media (min-width: 640px) {
+      .brand-link {
+        font-size: 1.25rem;
+      }
+      .main-nav {
+        display: flex;
+      }
+    }
+
+    .header-tg {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--forest);
+      white-space: nowrap;
+    }
+    .header-tg:hover {
+      color: var(--ink);
+    }
+    .icon-sm {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Pressable tactile buttons (Emil Kowalski) */
+    .btn-press {
+      transition: transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease;
+      cursor: pointer;
+    }
+    .btn-press:active {
+      transform: scale(0.97);
+    }
+
+    /* Hero */
+    .hero-section {
+      padding-top: 40px;
+      padding-bottom: 64px;
+    }
+    @media (min-width: 640px) {
+      .hero-section {
+        padding-top: 64px;
+        padding-bottom: 96px;
+      }
+    }
+    .hero-copy {
+      max-width: 60rem;
+      margin-inline: auto;
+      text-align: center;
+    }
+    .hero-title {
+      max-width: 54rem;
+      margin-inline: auto;
+      font-size: clamp(1.9rem, 5.5vw, 4.5rem);
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      overflow-wrap: break-word;
+    }
+    .hero-sub {
+      max-width: 40rem;
+      margin: 22px auto 0;
+      font-size: 1rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    @media (min-width: 640px) {
+      .hero-sub {
+        font-size: 1.125rem;
+      }
+    }
+    .hero-cta-wrap {
+      margin-top: 30px;
+    }
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 28px;
+      border-radius: 12px;
+      border: 0;
+      background-color: var(--cta);
+      color: var(--surface-raised);
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: 0 6px 20px rgba(201, 74, 41, 0.22);
+    }
+    .btn-cta:hover {
+      background-color: var(--cta-hover);
+    }
+    .btn-cta-full {
+      width: 100%;
+      margin-top: 20px;
+    }
+    .hero-media-wrap {
+      margin-top: 40px;
+    }
+    @media (min-width: 640px) {
+      .hero-media-wrap {
+        margin-top: 56px;
+      }
+    }
+    .hero-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 16px;
+      background-color: var(--surface);
+      border: 1px solid rgba(17, 22, 19, 0.1);
+      box-shadow: 0 24px 60px rgba(17, 22, 19, 0.1);
+    }
+    .hero-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Sections & 12-col split */
+    .band {
+      padding-block: 64px;
+      border-top: 1px solid var(--hairline);
+    }
+    .band-tinted {
+      background-color: rgba(236, 234, 226, 0.55);
+    }
+    @media (min-width: 640px) {
+      .band {
+        padding-block: 96px;
+      }
+    }
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 36px;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .split-grid {
+        grid-template-columns: 5fr 7fr;
+        gap: 56px;
+      }
+    }
+    .section-title {
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+    .section-lead {
+      margin-top: 16px;
+      font-size: 1rem;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 65ch;
+    }
+    .estimate-box {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--hairline);
+    }
+    .estimate-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .estimate-value {
+      margin-top: 8px;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--forest);
+      line-height: 1.1;
+    }
+    .estimate-desc {
+      margin-top: 12px;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    /* Surface Panel */
+    .panel {
+      background-color: var(--surface-raised);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 36px rgba(17, 22, 19, 0.05);
+    }
+    @media (min-width: 640px) {
+      .panel {
+        padding: 32px;
+      }
+    }
+    .field-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    /* Segmented radio control: vertical stack on <=540px, 3-col on >540px */
+    .seg-group {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 4px;
+      background-color: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--hairline);
+    }
+    .seg-pill {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / 3);
+      height: calc(100% - 8px);
+      background-color: var(--surface-raised);
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(17, 22, 19, 0.08);
+      transition: transform 220ms var(--ease-out);
+      pointer-events: none;
+    }
+    .seg-label {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 11px 10px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 10px;
+      transition: color 160ms ease;
+      user-select: none;
+    }
+    .seg-label[data-checked="true"] {
+      color: var(--ink);
+    }
+
+    @media (max-width: 540px) {
+      .seg-group {
+        grid-template-columns: 1fr;
+      }
+      .seg-pill {
+        width: calc(100% - 8px);
+        height: calc((100% - 8px) / 3);
+      }
+      .seg-label {
+        justify-content: flex-start;
+        text-align: left;
+        padding: 12px 14px;
+      }
+    }
+
+    /* Area Slider & Select */
+    .field-block {
+      margin-top: 26px;
+    }
+    .area-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .area-head .field-label {
+      margin-bottom: 0;
+    }
+    .area-val {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--forest);
+    }
+    input[type="range"].arch-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      cursor: pointer;
+    }
+    input[type="range"].arch-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--forest);
+      border: 3px solid var(--surface-raised);
+      box-shadow: 0 2px 6px rgba(17, 22, 19, 0.2);
+      transition: transform 150ms var(--ease-out);
+    }
+    input[type="range"].arch-range::-webkit-slider-thumb:active {
+      transform: scale(1.1);
+    }
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .input-control {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background-color: var(--bg);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink);
+      font-size: 1rem;
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+    .input-control::placeholder {
+      color: rgba(82, 91, 85, 0.72);
+    }
+
+    /* Deferred phone validation (:user-invalid) */
+    .form-divider {
+      margin-top: 26px;
+      padding-top: 24px;
+      border-top: 1px solid var(--hairline);
+    }
+    .phone-hint {
+      display: block;
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .error-msg {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      color: #B42318;
+      font-size: 0.875rem;
+      margin-top: 8px;
+    }
+    input:is(:user-invalid, .user-invalid-fallback) {
+      border-color: #B42318 !important;
+      background-color: #FEF3F2 !important;
+    }
+    input:is(:user-invalid, .user-invalid-fallback) + .error-msg {
+      display: flex;
+    }
+    input:is(:user-valid, .user-valid-fallback) {
+      border-color: var(--forest) !important;
+    }
+
+    /* AI Engineer Chat */
+    .quick-list {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .quick-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      background-color: var(--surface-raised);
+      border: 1px solid rgba(17, 22, 19, 0.15);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .quick-btn:hover {
+      border-color: rgba(17, 22, 19, 0.36);
+    }
+    .chat-panel {
+      background-color: var(--surface-raised);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      box-shadow: 0 12px 36px rgba(17, 22, 19, 0.05);
+      display: flex;
+      flex-direction: column;
+      height: 460px;
+      overflow: hidden;
+    }
+    .chat-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .chat-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: var(--forest);
+      color: var(--surface-raised);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .chat-name {
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+    .chat-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .chat-log {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 0.875rem;
+    }
+    .msg-row {
+      display: flex;
+    }
+    .msg-row.user {
+      justify-content: flex-end;
+    }
+    .msg-row.bot {
+      justify-content: flex-start;
+    }
+    .msg-bubble {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      line-height: 1.5;
+      overflow-wrap: break-word;
+    }
+    .msg-row.user .msg-bubble {
+      background-color: var(--forest);
+      color: var(--surface-raised);
+      border-bottom-right-radius: 4px;
+      font-weight: 500;
+    }
+    .msg-row.bot .msg-bubble {
+      background-color: var(--surface);
+      color: var(--ink);
+      border-bottom-left-radius: 4px;
+    }
+    @keyframes msg-enter {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .msg-enter {
+      animation: msg-enter 180ms var(--ease-out) both;
+    }
+    .chat-form {
+      padding: 14px 16px;
+      border-top: 1px solid var(--hairline);
+      background-color: rgba(246, 245, 240, 0.7);
+      display: flex;
+      gap: 8px;
+    }
+    .chat-input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background-color: var(--surface-raised);
+      border: 1px solid var(--hairline-strong);
+      font-size: 0.875rem;
+      color: var(--ink);
+    }
+    .chat-submit {
+      flex-shrink: 0;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 0;
+      background-color: var(--forest);
+      color: var(--surface-raised);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .chat-submit:hover {
+      background-color: var(--forest-hover);
+    }
+
+    /* Principles Ledger */
+    .ledger {
+      margin-top: 40px;
+      border-top: 1px solid var(--hairline);
+    }
+    .ledger-row {
+      padding-block: 24px;
+      border-bottom: 1px solid var(--hairline);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 768px) {
+      .ledger-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+      }
+    }
+    .ledger-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .ledger-detail {
+      font-size: 1rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* Footer */
+    .site-footer {
+      padding-block: 40px;
+      border-top: 1px solid var(--hairline);
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .footer-brand {
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .footer-link {
+      font-weight: 600;
+      color: var(--forest);
+      text-decoration: underline;
+    }
+    .footer-link:hover {
+      color: var(--ink);
+    }
+
+    /* Native modal dialog (Modern Web Guidance) */
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background-color: rgba(17, 22, 19, 0);
+      transition-property: background-color, display, overlay;
+      transition-duration: 0.26s;
+      transition-timing-function: var(--ease-out);
+      transition-behavior: allow-discrete;
+    }
+    dialog {
+      margin: auto;
+      width: calc(100% - 32px);
+      max-width: 32rem;
+      max-height: 90dvh;
+      overflow-y: auto;
+      border-radius: 16px;
+      background-color: var(--surface-raised);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink);
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(17, 22, 19, 0.22);
+      opacity: 0;
+      transition-property: opacity, transform, display, overlay;
+      transition-duration: 0.26s;
+      transition-timing-function: var(--ease-out);
+      transition-behavior: allow-discrete;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      dialog {
+        transform: scale(0.95);
+      }
+    }
+    :is(dialog[open]):where(:not([data-closing])) {
+      opacity: 1;
+    }
+    @starting-style {
+      :is(dialog[open]):where(:not([data-closing])) {
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      :is(dialog[open]):where(:not([data-closing])) {
+        transform: scale(1);
+      }
+      @starting-style {
+        :is(dialog[open]):where(:not([data-closing])) {
+          transform: scale(0.95);
+        }
+      }
+    }
+    :is(dialog[open]):where(:not([data-closing]))::backdrop {
+      background-color: rgba(17, 22, 19, 0.56);
+    }
+    @starting-style {
+      :is(dialog[open]):where(:not([data-closing]))::backdrop {
+        background-color: rgba(17, 22, 19, 0);
+      }
+    }
+    .dlg-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .dlg-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: rgba(22, 58, 43, 0.1);
+      color: var(--forest);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .dlg-title {
+      font-size: 1.125rem;
+      font-weight: 800;
+    }
+    .dlg-desc {
+      margin-top: 10px;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .dlg-pre {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background-color: var(--bg);
+      border: 1px solid var(--hairline);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      white-space: pre-wrap;
+      line-height: 1.55;
+    }
+    .dlg-actions {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .dlg-close {
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: 0;
+      background-color: var(--forest);
+      color: var(--surface-raised);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .dlg-close:hover {
+      background-color: var(--forest-hover);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      dialog,
+      dialog::backdrop,
+      .btn-press,
+      .seg-pill,
+      .msg-enter {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header id="site-header" class="site-header">
+    <div class="container header-inner">
+      <a href="#" id="cfg-brand" class="brand-link"></a>
+      <nav class="main-nav">
+        <a href="#calculator">Смета</a>
+        <a href="#ai-engineer">ИИ-инженер</a>
+        <a href="#approach">Подход</a>
+      </nav>
+      <a id="cfg-tg-top" href="#" target="_blank" rel="noopener" class="btn-press header-tg">
+        <span>Telegram-бот</span>
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 17L17 7M7 7h10v10" />
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-copy">
+          <h1 id="cfg-headline" class="hero-title"></h1>
+          <p id="cfg-subheadline" class="hero-sub"></p>
+          <div class="hero-cta-wrap">
+            <a href="#calculator" class="btn-press btn-cta">Рассчитать смету</a>
+          </div>
+        </div>
+
+        <div class="hero-media-wrap">
+          <div class="hero-frame">
+            <img src="./hero-interior.jpg" alt="Минималистичный интерьер гостиной после архитектурного ремонта" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="calculator" class="band">
+      <div class="container split-grid">
+        <div>
+          <h2 class="section-title">Калькулятор точной сметы</h2>
+          <p class="section-lead">
+            Выберите класс ремонта и площадь квартиры. Итоговая сумма рассчитывается по актуальным расценкам на работы в Москве и области.
+          </p>
+
+          <div class="estimate-box">
+            <div class="estimate-label">Ориентировочная стоимость работ</div>
+            <div id="calc-total" class="tabular estimate-value"></div>
+            <p id="calc-tier-desc" class="estimate-desc"></p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <fieldset>
+            <legend class="field-label">Класс ремонта</legend>
+            <div class="seg-group" id="seg-group">
+              <div class="seg-pill" id="seg-pill" aria-hidden="true"></div>
+            </div>
+          </fieldset>
+
+          <div class="field-block">
+            <div class="area-head">
+              <label for="calc-area" class="field-label">Площадь квартиры</label>
+              <span id="calc-area-val" class="tabular area-val">55 м²</span>
+            </div>
+            <input id="calc-area" type="range" min="25" max="160" step="5" value="55" class="arch-range" />
+            <div class="range-ticks tabular">
+              <span>25 м²</span>
+              <span>90 м²</span>
+              <span>160 м²</span>
+            </div>
+          </div>
+
+          <div class="field-block">
+            <label for="calc-timeline" class="field-label">Планируемый старт</label>
+            <select id="calc-timeline" class="input-control"></select>
+          </div>
+
+          <form id="lead-form" class="form-divider" novalidate>
+            <div class="field">
+              <label for="lead-phone" class="field-label" style="margin-bottom: 4px;">
+                Телефон для отправки сметы и выезда инженера
+              </label>
+              <span id="phone-hint" class="phone-hint">Формат: +7 (999) 123-45-67</span>
+              <input
+                type="tel"
+                id="lead-phone"
+                name="phone"
+                required
+                autocomplete="tel"
+                pattern="(?:\+?7|8)[\s\-\(\)]*(?:\d[\s\-\(\)]*){10}|9(?:\d[\s\-\(\)]*){9}"
+                placeholder="+7 (999) 123-45-67"
+                aria-describedby="phone-hint"
+                data-error="phone-error"
+                class="input-control"
+              />
+              <div id="phone-error" class="error-msg">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" /><path d="M12 8v4m0 4h.01" />
+                </svg>
+                <span>Введите корректный номер РФ, например +7 (999) 123-45-67.</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-press btn-cta btn-cta-full">
+              Зафиксировать смету и вызвать инженера
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="ai-engineer" class="band band-tinted">
+      <div class="container split-grid">
+        <div>
+          <h2 class="section-title">Уточните детали у ИИ-инженера</h2>
+          <p class="section-lead">
+            Задайте вопрос про сроки, договор или этапы приемки. Как только вы оставите номер телефона в диалоге, заявка мгновенно уйдет инженеру в Telegram.
+          </p>
+          <div class="quick-list">
+            <button type="button" class="quick-ask btn-press quick-btn" data-q="Как фиксируется смета?">Как фиксируется смета?</button>
+            <button type="button" class="quick-ask btn-press quick-btn" data-q="Какие сроки ремонта?">Какие сроки ремонта?</button>
+            <button type="button" class="quick-ask btn-press quick-btn" data-q="Как устроен договор?">Как устроен договор?</button>
+          </div>
+        </div>
+
+        <div class="chat-panel">
+          <div class="chat-head">
+            <div class="chat-avatar">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </div>
+            <div>
+              <div class="chat-name">ИИ-инженер Бюро Монолит</div>
+              <div class="chat-sub">Отвечает по прайсу и регламенту</div>
+            </div>
+          </div>
+
+          <div id="chat-log" class="chat-log"></div>
+
+          <form id="chat-form" class="chat-form">
+            <input id="chat-input" type="text" placeholder="Спросите про сроки или введите +7 999..." class="chat-input" />
+            <button type="submit" class="btn-press chat-submit">Отправить</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="approach" class="band">
+      <div class="container">
+        <h2 class="section-title" style="max-width: 36rem;">Прозрачные правила работы на каждом объекте</h2>
+        <div id="principles-list" class="ledger"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <span id="cfg-footer-brand" class="footer-brand"></span>
+        <span> · </span>
+        <span id="cfg-footer-city"></span>
+      </div>
+      <a id="cfg-tg-bottom" href="#" target="_blank" rel="noopener" class="footer-link">
+        Открыть живого бота в Telegram
+      </a>
+    </div>
+  </footer>
+
+  <dialog id="lead-dialog" closedby="any" aria-labelledby="dialog-title">
+    <div class="dlg-head">
+      <div class="dlg-icon">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 6L9 17l-5-5" />
+        </svg>
+      </div>
+      <h1 id="dialog-title" class="dlg-title">Заявка передана владельцу в Telegram</h1>
+    </div>
+    <p class="dlg-desc">
+      В таком виде квалифицированный лид мгновенно приходит в Telegram руководителя сразу после ввода номера:
+    </p>
+    <pre id="dialog-body" class="dlg-pre"></pre>
+    <div class="dlg-actions">
+      <button id="dialog-close-btn" type="button" autofocus class="btn-press dlg-close">Закрыть</button>
+    </div>
+  </dialog>
+
+  <script>
+    const cfg = window.SITE_CONFIG;
+    document.title = cfg.companyName;
+    document.getElementById("cfg-brand").textContent = cfg.companyName;
+    document.getElementById("cfg-footer-brand").textContent = cfg.companyName;
+    document.getElementById("cfg-footer-city").textContent = cfg.city;
+    document.getElementById("cfg-headline").textContent = cfg.headline;
+    document.getElementById("cfg-subheadline").textContent = cfg.subheadline;
+    document.getElementById("cfg-tg-top").href = cfg.telegramLink;
+    document.getElementById("cfg-tg-bottom").href = cfg.telegramLink;
+
+    const header = document.getElementById("site-header");
+    const syncScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 12);
+    window.addEventListener("scroll", syncScroll, { passive: true });
+    syncScroll();
+
+    document.getElementById("principles-list").innerHTML = cfg.principles.map(p => `
+      <div class="ledger-row">
+        <h3 class="ledger-title">${p.title}</h3>
+        <p class="ledger-detail">${p.detail}</p>
+      </div>
+    `).join("");
+
+    let activeTierIdx = 1;
+    let selectedArea = 55;
+    const segGroup = document.getElementById("seg-group");
+    const segPill = document.getElementById("seg-pill");
+    const areaInput = document.getElementById("calc-area");
+    const areaVal = document.getElementById("calc-area-val");
+    const timelineSelect = document.getElementById("calc-timeline");
+    const totalEl = document.getElementById("calc-total");
+    const tierDescEl = document.getElementById("calc-tier-desc");
+    const mobileStackQuery = window.matchMedia("(max-width: 540px)");
+
+    cfg.timelines.forEach(t => {
+      const opt = document.createElement("option");
+      opt.value = t;
+      opt.textContent = t;
+      timelineSelect.appendChild(opt);
+    });
+
+    cfg.tiers.forEach((tier, idx) => {
+      const id = `tier-${tier.id}`;
+      const label = document.createElement("label");
+      label.className = "seg-label";
+      label.setAttribute("for", id);
+      label.dataset.checked = String(idx === activeTierIdx);
+
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "repair-tier";
+      radio.id = id;
+      radio.value = tier.id;
+      radio.checked = idx === activeTierIdx;
+      radio.className = "visually-hidden";
+
+      radio.addEventListener("change", () => {
+        activeTierIdx = idx;
+        updateCalculator();
+      });
+
+      label.appendChild(radio);
+      label.appendChild(document.createTextNode(tier.name));
+      segGroup.appendChild(label);
+    });
+
+    function formatRub(n) {
+      return n.toLocaleString("ru-RU") + " ₽";
+    }
+
+    function updatePillPosition() {
+      const axis = mobileStackQuery.matches ? "Y" : "X";
+      segPill.style.transform = `translate${axis}(${activeTierIdx * 100}%)`;
+    }
+
+    function updateCalculator() {
+      const tier = cfg.tiers[activeTierIdx];
+      updatePillPosition();
+      segGroup.querySelectorAll(".seg-label").forEach((el, i) => {
+        el.dataset.checked = String(i === activeTierIdx);
+      });
+      areaVal.textContent = `${selectedArea} м²`;
+      totalEl.textContent = formatRub(tier.ratePerSqm * selectedArea);
+      tierDescEl.textContent = `${tier.desc} (${formatRub(tier.ratePerSqm)}/м²)`;
+    }
+
+    mobileStackQuery.addEventListener("change", updatePillPosition);
+    areaInput.addEventListener("input", () => {
+      selectedArea = Number(areaInput.value);
+      updateCalculator();
+    });
+    updateCalculator();
+
+    const leadDialog = document.getElementById("lead-dialog");
+    const dialogBody = document.getElementById("dialog-body");
+    let supportsDisplayTransition;
+
+    function canTransitionDisplay() {
+      if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+      if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) {
+        return false;
+      }
+      const probe = document.createElement("div");
+      probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+      document.body.appendChild(probe);
+      getComputedStyle(probe).display;
+      probe.style.display = "none";
+      supportsDisplayTransition = getComputedStyle(probe).display === "block";
+      probe.remove();
+      return supportsDisplayTransition;
+    }
+
+    function supportsTopLayerExit() {
+      return window.CSS?.supports?.("overlay", "auto") && canTransitionDisplay();
+    }
+
+    async function closeTopLayer(element) {
+      if (!element.open) return;
+      if (!supportsTopLayerExit()) {
+        element.setAttribute("data-closing", "");
+        const animations = element.getAnimations({ subtree: true });
+        if (animations.length > 0) {
+          await Promise.race([
+            Promise.allSettled(animations.map(a => a.finished)),
+            new Promise(r => setTimeout(r, 1000))
+          ]);
+        }
+        if (!element.hasAttribute("data-closing")) return;
+        element.removeAttribute("data-closing");
+      }
+      element.close();
+    }
+
+    leadDialog.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      closeTopLayer(leadDialog);
+    });
+
+    document.getElementById("dialog-close-btn").onclick = () => closeTopLayer(leadDialog);
+
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const outside = (e, dlg) => {
+        const r = dlg.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      leadDialog.addEventListener("pointerdown", e => { pressedOutside = outside(e, leadDialog); });
+      leadDialog.addEventListener("pointerup", e => { if (pressedOutside && outside(e, leadDialog)) closeTopLayer(leadDialog); });
+    }
+
+    function openLeadModal(source, phone, details) {
+      dialogBody.textContent =
+        `Компания: ${cfg.companyName}\nИсточник: ${source}\nТелефон: ${phone}\nДетали: ${details}`;
+      leadDialog.showModal();
+    }
+
+    const linkError = (el, shown) => {
+      const errorId = el.dataset.error;
+      if (!errorId) return;
+      const ids = (el.getAttribute("aria-describedby") || "").split(/\s+/).filter(id => id && id !== errorId);
+      if (shown) ids.push(errorId);
+      if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+      else el.removeAttribute("aria-describedby");
+    };
+
+    const announcer = document.createElement("div");
+    announcer.setAttribute("aria-live", "polite");
+    announcer.classList.add("visually-hidden");
+    document.body.append(announcer);
+    let announceTimer;
+
+    const syncAria = (el, announce = false) => {
+      if (!el.matches?.("input")) return;
+      const supportsUserInvalid = CSS.supports("selector(:user-invalid)");
+      const invalid = supportsUserInvalid ? el.matches(":user-invalid") : el.classList.contains("user-invalid-fallback");
+      if (invalid) {
+        if (announce) {
+          const err = document.getElementById(el.dataset.error);
+          if (err) {
+            clearTimeout(announceTimer);
+            announceTimer = setTimeout(() => { announcer.textContent = err.textContent.trim(); }, 300);
+          }
+        }
+        el.setAttribute("aria-invalid", "true");
+        linkError(el, true);
+      } else {
+        el.setAttribute("aria-invalid", "false");
+        linkError(el, false);
+      }
+    };
+
+    const phoneInput = document.getElementById("lead-phone");
+    phoneInput.setAttribute("aria-invalid", "false");
+
+    if (!CSS.supports("selector(:user-invalid)")) {
+      let interacted = false;
+      let blurred = false;
+      const updateFallback = () => {
+        const ok = phoneInput.validity.valid;
+        phoneInput.classList.toggle("user-invalid-fallback", !ok);
+        phoneInput.classList.toggle("user-valid-fallback", ok);
+        syncAria(phoneInput, !ok);
+      };
+      phoneInput.addEventListener("input", () => { interacted = true; if (blurred) updateFallback(); });
+      phoneInput.addEventListener("blur", () => { blurred = true; if (interacted) updateFallback(); });
+      phoneInput.addEventListener("invalid", () => { interacted = true; blurred = true; updateFallback(); });
+    } else {
+      phoneInput.addEventListener("blur", () => syncAria(phoneInput, true));
+      phoneInput.addEventListener("input", () => syncAria(phoneInput, false));
+      phoneInput.addEventListener("invalid", () => syncAria(phoneInput, false));
+    }
+
+    document.getElementById("lead-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!phoneInput.checkValidity()) {
+        if (!CSS.supports("selector(:user-invalid)")) {
+          phoneInput.classList.add("user-invalid-fallback");
+          syncAria(phoneInput, true);
+        }
+        phoneInput.focus();
+        return;
+      }
+      const tier = cfg.tiers[activeTierIdx];
+      const phone = phoneInput.value.trim();
+      const details = `${tier.name}, ${selectedArea} м², ${timelineSelect.value}, смета ~${formatRub(tier.ratePerSqm * selectedArea)}`;
+      openLeadModal("Калькулятор на сайте", phone, details);
+    });
+
+    const chatLog = document.getElementById("chat-log");
+    const chatInput = document.getElementById("chat-input");
+
+    function addMsg(sender, text) {
+      const wrap = document.createElement("div");
+      wrap.className = `msg-row ${sender} msg-enter`;
+      const bubble = document.createElement("div");
+      bubble.className = "msg-bubble";
+      bubble.textContent = text;
+      wrap.appendChild(bubble);
+      chatLog.appendChild(wrap);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    addMsg("bot", `Здравствуйте! Я ИИ-инженер «${cfg.companyName}». Подскажу по смете, срокам и договору. Что для вас актуально?`);
+
+    function handleUserChat(text) {
+      if (!text) return;
+      addMsg("user", text);
+      const lower = text.toLowerCase();
+      const phoneMatch = text.match(/(?:\+?7|8)[\s\-\(\)]*(?:\d[\s\-\(\)]*){10}|9(?:\d[\s\-\(\)]*){9}/);
+
+      setTimeout(() => {
+        if (phoneMatch) {
+          addMsg("bot", `Спасибо! Номер ${phoneMatch[0]} передан инженеру, свяжемся в течение 10 минут.`);
+          openLeadModal("ИИ-чат на сайте", phoneMatch[0], `Последнее сообщение: "${text}"`);
+          return;
+        }
+        let reply = cfg.aiDefaultReply;
+        for (const [key, val] of Object.entries(cfg.aiQuickReplies)) {
+          if (lower.includes(key)) { reply = val; break; }
+        }
+        addMsg("bot", reply);
+      }, 220);
+    }
+
+    document.getElementById("chat-form").onsubmit = (e) => {
+      e.preventDefault();
+      const val = chatInput.value.trim();
+      chatInput.value = "";
+      handleUserChat(val);
+    };
+    document.querySelectorAll(".quick-ask").forEach(btn => {
+      btn.onclick = () => handleUserChat(btn.dataset.q);
+    });
+  </script>
+</body>
+</html>
