@@ -9,6 +9,20 @@ window.SITE_CONFIG = {
   "subheadline": "Рассчитайте бюджет за 20 секунд или уточните сроки у ИИ-инженера. Бесплатный выезд сметчика по Москве и области.",
   "apiUrl": "https://bot-production-6a8111ac.up.railway.app",
   "telegramLink": "https://t.me/remontdom_demo_bot",
+  "demoMode": true,
+  "assistantRole": "ИИ-инженер",
+  "tierLabel": "Класс ремонта",
+  "unitLabel": "Площадь квартиры",
+  "unit": "м²",
+  "unitMin": 25,
+  "unitMax": 160,
+  "unitStep": 5,
+  "unitDefault": 55,
+  "quickQuestions": [
+    "Как фиксируется смета?",
+    "Какие сроки ремонта?",
+    "Как устроен договор?"
+  ],
   "tiers": [
     {
       "id": "cosmetic",
