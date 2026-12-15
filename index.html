@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Бюро Монолит</title>
-  <script src="./config.js?v=3"></script>
+  <script src="./config.js?v=4"></script>
   <style>
     :root {
       color-scheme: light;
@@ -957,7 +957,7 @@
 
         <div class="panel">
           <fieldset>
-            <legend class="field-label">Класс ремонта</legend>
+            <legend id="cfg-tier-label" class="field-label">Класс ремонта</legend>
             <div class="seg-group" id="seg-group">
               <div class="seg-pill" id="seg-pill" aria-hidden="true"></div>
             </div>
@@ -965,11 +965,11 @@
 
           <div class="field-block">
             <div class="area-head">
-              <label for="calc-area" class="field-label">Площадь квартиры</label>
+              <label id="cfg-unit-label" for="calc-area" class="field-label">Площадь квартиры</label>
               <span id="calc-area-val" class="tabular area-val">55 м²</span>
             </div>
             <input id="calc-area" type="range" min="25" max="160" step="5" value="55" class="arch-range" />
-            <div class="range-ticks tabular">
+            <div id="calc-ticks" class="range-ticks tabular">
               <span>25 м²</span>
               <span>90 м²</span>
               <span>160 м²</span>
@@ -1031,15 +1031,11 @@
     <section id="ai-engineer" class="band band-tinted">
       <div class="container split-grid">
         <div>
-          <h2 class="section-title">Уточните детали у ИИ-инженера</h2>
+          <h2 class="section-title">Уточните детали онлайн</h2>
           <p class="section-lead">
-            Задайте вопрос про сроки, договор или этапы приемки. Как только вы оставите номер телефона в диалоге, заявка мгновенно уйдет инженеру в Telegram.
+            Задайте вопрос про сроки, договор или этапы приемки. Как только вы оставите номер телефона в диалоге, заявка мгновенно уйдет специалисту в Telegram.
           </p>
-          <div class="quick-list">
-            <button type="button" class="quick-ask btn-press quick-btn" data-q="Как фиксируется смета?">Как фиксируется смета?</button>
-            <button type="button" class="quick-ask btn-press quick-btn" data-q="Какие сроки ремонта?">Какие сроки ремонта?</button>
-            <button type="button" class="quick-ask btn-press quick-btn" data-q="Как устроен договор?">Как устроен договор?</button>
-          </div>
+          <div id="quick-list" class="quick-list"></div>
         </div>
 
         <div class="chat-panel">
@@ -1050,7 +1046,7 @@
               </svg>
             </div>
             <div>
-              <div class="chat-name">ИИ-инженер Бюро Монолит</div>
+              <div id="cfg-chat-name" class="chat-name"></div>
               <div class="chat-sub">Отвечает по прайсу и регламенту</div>
             </div>
           </div>
@@ -1101,7 +1097,7 @@
       </div>
       <h1 id="dialog-title" class="dlg-title">Заявка передана владельцу в Telegram</h1>
     </div>
-    <p class="dlg-desc">
+    <p id="dialog-desc" class="dlg-desc">
       В таком виде квалифицированный лид мгновенно приходит в Telegram руководителя сразу после ввода номера:
     </p>
     <pre id="dialog-body" class="dlg-pre"></pre>
@@ -1127,6 +1123,13 @@
 
   <script>
     const cfg = window.SITE_CONFIG;
+    const assistantRole = cfg.assistantRole || "ИИ-консультант";
+    const unit = cfg.unit || "м²";
+    const unitMin = cfg.unitMin ?? 25;
+    const unitMax = cfg.unitMax ?? 160;
+    const unitStep = cfg.unitStep ?? 5;
+    const unitDefault = cfg.unitDefault ?? 55;
+
     document.title = cfg.companyName;
     document.getElementById("cfg-brand").textContent = cfg.companyName;
     document.getElementById("cfg-footer-brand").textContent = cfg.companyName;
@@ -1135,6 +1138,9 @@
     document.getElementById("cfg-subheadline").textContent = cfg.subheadline;
     document.getElementById("cfg-tg-top").href = cfg.telegramLink;
     document.getElementById("cfg-tg-bottom").href = cfg.telegramLink;
+    document.getElementById("cfg-chat-name").textContent = `${assistantRole} ${cfg.companyName}`;
+    document.getElementById("cfg-tier-label").textContent = cfg.tierLabel || "Класс ремонта";
+    document.getElementById("cfg-unit-label").textContent = cfg.unitLabel || "Площадь квартиры";
     document.getElementById("cfg-policy-operator").textContent =
       cfg.legalEntity ? `${cfg.companyName} (${cfg.legalEntity})` : cfg.companyName;
     document.getElementById("cfg-policy-email").textContent = cfg.privacyEmail || "по контактам компании";
@@ -1152,11 +1158,18 @@
     `).join("");
 
     let activeTierIdx = 1;
-    let selectedArea = 55;
+    let selectedArea = unitDefault;
     const segGroup = document.getElementById("seg-group");
     const segPill = document.getElementById("seg-pill");
     const areaInput = document.getElementById("calc-area");
     const areaVal = document.getElementById("calc-area-val");
+    areaInput.min = String(unitMin);
+    areaInput.max = String(unitMax);
+    areaInput.step = String(unitStep);
+    areaInput.value = String(unitDefault);
+    const unitMid = Math.round(((unitMin + unitMax) / 2) / unitStep) * unitStep;
+    document.getElementById("calc-ticks").innerHTML =
+      `<span>${unitMin} ${unit}</span><span>${unitMid} ${unit}</span><span>${unitMax} ${unit}</span>`;
     const timelineSelect = document.getElementById("calc-timeline");
     const totalEl = document.getElementById("calc-total");
     const tierDescEl = document.getElementById("calc-tier-desc");
@@ -1209,9 +1222,9 @@
       segGroup.querySelectorAll(".seg-label").forEach((el, i) => {
         el.dataset.checked = String(i === activeTierIdx);
       });
-      areaVal.textContent = `${selectedArea} м²`;
+      areaVal.textContent = `${selectedArea} ${unit}`;
       totalEl.textContent = formatRub(tier.ratePerSqm * selectedArea);
-      tierDescEl.textContent = `${tier.desc} (${formatRub(tier.ratePerSqm)}/м²)`;
+      tierDescEl.textContent = `${tier.desc} (${formatRub(tier.ratePerSqm)}/${unit})`;
     }
 
     mobileStackQuery.addEventListener("change", updatePillPosition);
@@ -1294,9 +1307,21 @@
       });
     }
 
+    const dialogTitle = document.getElementById("dialog-title");
+    const dialogDesc = document.getElementById("dialog-desc");
+
     function openLeadModal(source, phone, details) {
-      dialogBody.textContent =
-        `Компания: ${cfg.companyName}\nИсточник: ${source}\nТелефон: ${phone}\nДетали: ${details}`;
+      if (cfg.demoMode !== false) {
+        dialogTitle.textContent = "Заявка передана владельцу в Telegram";
+        dialogDesc.textContent = "В таком виде квалифицированный лид мгновенно приходит в Telegram руководителя сразу после ввода номера:";
+        dialogBody.style.display = "block";
+        dialogBody.textContent =
+          `Компания: ${cfg.companyName}\nИсточник: ${source}\nТелефон: ${phone}\nДетали: ${details}`;
+      } else {
+        dialogTitle.textContent = "Заявка принята";
+        dialogDesc.textContent = `Спасибо! Мы получили ваш запрос и свяжемся по номеру ${phone} в течение 10–15 минут в рабочее время.`;
+        dialogBody.style.display = "none";
+      }
       leadDialog.showModal();
     }
 
@@ -1384,7 +1409,7 @@
       consentError.style.display = "none";
       const tier = cfg.tiers[activeTierIdx];
       const phone = phoneInput.value.trim();
-      const details = `${tier.name}, ${selectedArea} м², ${timelineSelect.value}, смета ~${formatRub(tier.ratePerSqm * selectedArea)}`;
+      const details = `${tier.name}, ${selectedArea} ${unit}, ${timelineSelect.value}, смета ~${formatRub(tier.ratePerSqm * selectedArea)}`;
 
       let delivered = false;
       if (apiBase) {
@@ -1433,7 +1458,7 @@
       return bubble;
     }
 
-    addMsg("bot", `Здравствуйте! Я ИИ-инженер «${cfg.companyName}». Подскажу по смете, срокам и договору. Что для вас актуально?`);
+    addMsg("bot", `Здравствуйте! Я ${assistantRole} «${cfg.companyName}». Подскажу по расчёту, срокам и условиям работы. Что для вас актуально?`);
 
     function localFallbackReply(text) {
       const lower = text.toLowerCase();
@@ -1446,7 +1471,7 @@
 
     function getCalcContext() {
       const tier = cfg.tiers[activeTierIdx];
-      return `Тариф: ${tier.name} (${formatRub(tier.ratePerSqm)}/м²), площадь: ${selectedArea} м², ориентир сметы: ${formatRub(tier.ratePerSqm * selectedArea)}, старт: ${timelineSelect.value}`;
+      return `Тариф: ${tier.name} (${formatRub(tier.ratePerSqm)}/${unit}), объём: ${selectedArea} ${unit}, ориентир сметы: ${formatRub(tier.ratePerSqm * selectedArea)}, старт: ${timelineSelect.value}`;
     }
 
     async function handleUserChat(text) {
@@ -1502,8 +1527,19 @@
       chatInput.value = "";
       handleUserChat(val);
     };
-    document.querySelectorAll(".quick-ask").forEach(btn => {
-      btn.onclick = () => handleUserChat(btn.dataset.q);
+    const quickQuestions = cfg.quickQuestions || [
+      "Как фиксируется смета?",
+      "Какие сроки работ?",
+      "Как устроен договор?"
+    ];
+    const quickListEl = document.getElementById("quick-list");
+    quickQuestions.forEach(q => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "quick-ask btn-press quick-btn";
+      btn.textContent = q;
+      btn.onclick = () => handleUserChat(q);
+      quickListEl.appendChild(btn);
     });
   </script>
 </body>
