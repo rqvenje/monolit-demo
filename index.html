@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Бюро Монолит</title>
-  <script src="./config.js"></script>
+  <script src="./config.js?v=3"></script>
   <style>
     :root {
       color-scheme: light;
@@ -1386,6 +1386,7 @@
       const phone = phoneInput.value.trim();
       const details = `${tier.name}, ${selectedArea} м², ${timelineSelect.value}, смета ~${formatRub(tier.ratePerSqm * selectedArea)}`;
 
+      let delivered = false;
       if (apiBase) {
         const prevText = leadSubmitBtn ? leadSubmitBtn.textContent : "";
         if (leadSubmitBtn) {
@@ -1393,13 +1394,14 @@
           leadSubmitBtn.textContent = "Отправляем заявку...";
         }
         try {
-          await fetch(`${apiBase}/api/lead`, {
+          const resp = await fetch(`${apiBase}/api/lead`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ source: "Калькулятор на сайте", phone, details })
           });
+          delivered = resp.ok;
         } catch (_) {
-          // Graceful fallback: still confirm locally if backend is unreachable
+          delivered = false;
         } finally {
           if (leadSubmitBtn) {
             leadSubmitBtn.disabled = false;
@@ -1407,7 +1409,12 @@
           }
         }
       }
-      openLeadModal("Калькулятор на сайте", phone, details);
+      const statusLine = !apiBase
+        ? "Режим локального демо (без сервера)"
+        : delivered
+          ? "Статус: заявка передана инженеру в Telegram"
+          : `Статус: временная задержка сети — продублируйте заявку в Telegram: ${cfg.telegramLink}`;
+      openLeadModal("Калькулятор на сайте", phone, `${details}\n${statusLine}`);
     });
 
     const chatLog = document.getElementById("chat-log");
@@ -1437,6 +1444,11 @@
       return reply;
     }
 
+    function getCalcContext() {
+      const tier = cfg.tiers[activeTierIdx];
+      return `Тариф: ${tier.name} (${formatRub(tier.ratePerSqm)}/м²), площадь: ${selectedArea} м², ориентир сметы: ${formatRub(tier.ratePerSqm * selectedArea)}, старт: ${timelineSelect.value}`;
+    }
+
     async function handleUserChat(text) {
       const clean = (text || "").trim().slice(0, 500);
       if (!clean) return;
@@ -1449,7 +1461,7 @@
           const resp = await fetch(`${apiBase}/api/chat`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ session_id: webSessionId, message: clean })
+            body: JSON.stringify({ session_id: webSessionId, message: clean, calc_context: getCalcContext() })
           });
           const data = await resp.json();
           if (resp.ok && data.reply) {
